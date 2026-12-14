@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BISWAJIT RABHA | IMAGE DOWNLOADER</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #050b16;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    padding: 35px 25px;
+    text-align: center;
+    background: linear-gradient(145deg,#101e32,#080f1d);
+    border: 1px solid #173c55;
+    border-radius: 22px;
+    box-shadow: 0 0 35px #00cfff16;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    border: 2px solid #00d9ff;
+    border-radius: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #00d9ff;
+    font-size: 26px;
+    font-weight: bold;
+    box-shadow: 0 0 20px #00d9ff35;
+}
+
+h1 {
+    font-size: 27px;
+    letter-spacing: 1px;
+    font-weight: 800;
+}
+
+h1 span {
+    color: #00d9ff;
+}
+
+.subtitle {
+    color: #8da6bc;
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-top: 9px;
+    margin-bottom: 32px;
+}
+
+.upload-box {
+    border: 2px dashed #087c9b;
+    border-radius: 15px;
+    padding: 28px 15px;
+    background: #071827;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.upload-box:hover {
+    border-color: #00d9ff;
+    background: #0a2132;
+}
+
+.upload-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.upload-box h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.upload-box p {
+    color: #8299ad;
+    font-size: 12px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.preview {
+    display: none;
+    margin-top: 22px;
+}
+
+.preview img {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 12px;
+    border: 1px solid #16445d;
+    object-fit: contain;
+}
+
+.file-name {
+    color: #a8c2d5;
+    font-size: 12px;
+    margin-top: 10px;
+    word-break: break-all;
+}
+
+.download-btn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg,#00a9d6,#00e0ff);
+    color: #03121c;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.download-btn:hover {
+    box-shadow: 0 0 25px #00d9ff60;
+    transform: translateY(-2px);
+}
+
+.download-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.status {
+    min-height: 18px;
+    margin-top: 13px;
+    color: #00d9ff;
+    font-size: 12px;
+}
+
+footer {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #1a3043;
+    color: #71889c;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+footer span {
+    color: #00d9ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">BR</div>
+
+    <h1>BISWAJIT <span>RABHA</span></h1>
+    <div class="subtitle">IMAGE DOWNLOADER</div>
+
+    <label class="upload-box" for="imageInput">
+        <div class="upload-icon">📁</div>
+        <h3>Upload Your Image</h3>
+        <p>Click here to select PNG, JPG or WEBP</p>
+    </label>
+
+    <input type="file" id="imageInput"
+    accept="image/png,image/jpeg,image/webp">
+
+    <div class="preview" id="preview">
+        <img id="previewImage" alt="Image Preview">
+        <div class="file-name" id="fileName"></div>
+    </div>
+
+    <button class="download-btn" id="downloadBtn" disabled>
+        ↓ DOWNLOAD IMAGE
+    </button>
+
+    <div class="status" id="status"></div>
+
+    <footer>
+        PREMIUM IMAGE DOWNLOADER<br>
+        © 2026 <span>BISWAJIT RABHA</span><br>
+        All Rights Reserved.
+    </footer>
+
+</div>
+
+<script>
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const previewImage = document.getElementById("previewImage");
+const fileName = document.getElementById("fileName");
+const downloadBtn = document.getElementById("downloadBtn");
+const status = document.getElementById("status");
+
+let selectedFile = null;
+let imageURL = null;
+
+input.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        status.textContent = "Please select a valid image!";
+        return;
+    }
+
+    selectedFile = file;
+
+    if (imageURL) {
+        URL.revokeObjectURL(imageURL);
+    }
+
+    imageURL = URL.createObjectURL(file);
+
+    previewImage.src = imageURL;
+    fileName.textContent = file.name;
+    preview.style.display = "block";
+    downloadBtn.disabled = false;
+    status.textContent = "Image uploaded successfully!";
+});
+
+downloadBtn.addEventListener("click", function() {
+    if (!selectedFile || !imageURL) return;
+
+    const link = document.createElement("a");
+
+    link.href = imageURL;
+    link.download = selectedFile.name;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    status.textContent = "Your image download has started!";
+});
+</script>
+
+</body>
+</html>
